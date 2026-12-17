@@ -68,6 +68,14 @@ function get_db() {
         // A fixed offset is used because shared hosts often lack tz tables.
         PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '" . ZENTRO_TZ_OFFSET . "'",
     ];
+    // TiDB Cloud Serverless rejects plaintext MySQL connections. Enable TLS
+    // automatically for TiDB Cloud hosts, or explicitly with DB_SSL=1.
+    $dbSsl = getenv('DB_SSL');
+    $isTidbCloud = stripos(DB_HOST, 'tidbcloud.com') !== false;
+    if ($dbSsl === '1' || ($dbSsl === false && $isTidbCloud)) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = getenv('DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt';
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
     try {
         $db = new PDO($dsn, DB_USER, DB_PASS, $options);
         ensure_schema_updates($db);
