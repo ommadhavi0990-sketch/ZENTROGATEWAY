@@ -1,0 +1,22 @@
+RewriteEngine On
+
+# API requests from the frontend use clean paths such as /api/auth/login.
+# Route them through api.php while passing the path as ?endpoint=...
+RewriteRule ^api(?:/(.*))?$ api.php?endpoint=$1 [QSA,L]
+
+# Clean application URLs used by the frontend.
+RewriteRule ^auth/?$ auth.php [L]
+RewriteRule ^dashboard/?$ dashboard.php [L]
+RewriteRule ^admin/?$ admin.php [L]
+RewriteRule ^docs/?$ docs.php [L]
+RewriteRule ^pay/?$ pay.php [L]
+RewriteRule ^verify/?$ verify.php [L]
+RewriteRule ^qr/?$ qr.php [L]
+RewriteRule ^start/?$ start.php [L]
+RewriteRule ^time-check/?$ time-check.php [L]
+RewriteRule ^connect-merchants/?$ connect-merchants-preview.php [L]
+
+# Let Apache serve real files/directories normally.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
