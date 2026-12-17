@@ -8,10 +8,10 @@
     <meta name="keywords" content="payment API documentation, UPI API integration, payment verification endpoint, UPI collection API, developer payment gateway docs, ZENTRO API reference">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="ZENTRO PAY GATEWAY">
-    <meta property="og:url" content="https://zero-x-fam-api.vuna.in/docs">
+    <meta property="og:url" content="https://zentrogateway.onrender.com/docs">
     <meta property="og:title" content="ZENTRO Payment API Documentation &amp; Integration Guide">
     <meta property="og:description" content="Explore ZENTRO payment API documentation, UPI collection endpoints, payment verification, authentication, and integration examples.">
-    <link rel="canonical" href="https://zero-x-fam-api.vuna.in/docs">
+    <link rel="canonical" href="https://zentrogateway.onrender.com/docs">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="ZENTRO Payment API Documentation &amp; Integration Guide">
     <meta name="twitter:description" content="Explore ZENTRO payment API documentation, UPI collection endpoints, payment verification, authentication, and integration examples.">

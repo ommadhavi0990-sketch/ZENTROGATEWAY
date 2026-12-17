@@ -91,6 +91,8 @@ function zentro_activate_plan_purchase($db, $userId, $planId, $quota, $isMonthly
 $db = get_db();
 
 function ensure_sms_pairing_tables($db) {
+    $marker = zentro_schema_marker('sms');
+    if (is_file($marker)) return;
     $db->exec("CREATE TABLE IF NOT EXISTS sms_pairing_tokens (
         id BIGINT AUTO_INCREMENT PRIMARY KEY,
         user_id BIGINT NOT NULL,
@@ -114,6 +116,7 @@ function ensure_sms_pairing_tables($db) {
         UNIQUE KEY uq_sms_device_token_hash (token_hash),
         KEY idx_sms_devices_owner (user_id, connection_id, revoked_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    @touch($marker);
 }
 
 function request_header_value($name) {
@@ -358,7 +361,7 @@ try {
             $saved = $db->prepare("SELECT id FROM merchant_connections WHERE user_id = ? AND provider = ? AND upi_id = ? LIMIT 1");
             $saved->execute([$user['id'], $provider, $upi]);
             $connection_id = (int)$saved->fetchColumn();
-            echo json_encode(['success' => true, 'message' => 'Merchant profile saved. Generate a manual device key to connect the Android app.', 'connection_id' => $connection_id, 'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $webhook, 'provider' => $provider]);
+            echo json_encode(['success' => true, 'message' => 'Merchant profile saved. Generate a manual device key to connect the Android app.', 'connection_id' => $connection_id, 'webhook_url' => 'https://zentrogateway.onrender.com' . $webhook, 'provider' => $provider]);
             exit;
 
         case 'user/merchant-connections/pairing-code':
@@ -492,7 +495,7 @@ try {
                 'connection_id' => $connection_id,
                 'merchant_name' => $merchant['merchant_name'],
                 'sender_filter' => $merchant['sender_filter'],
-                'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $merchant['webhook_url'],
+                'webhook_url' => 'https://zentrogateway.onrender.com' . $merchant['webhook_url'],
                 'device_name' => $device_name,
                 'device_token' => $device_token,
                 'message' => 'Copy this device key now. For security it will not be displayed again.'
@@ -1140,7 +1143,7 @@ try {
                 $stmt->execute([(int)$admin['id'], $name, $provider, ZENTRO_SUBSCRIPTION_UPI_ID, $mobile, $sender, '/receiver/webhook', $hash]);
                 $find = $db->prepare("SELECT id FROM merchant_connections WHERE user_id = ? AND LOWER(upi_id) = LOWER(?) LIMIT 1");
                 $find->execute([(int)$admin['id'], ZENTRO_SUBSCRIPTION_UPI_ID]);
-                echo json_encode(['success' => true, 'connection_id' => (int)$find->fetchColumn(), 'owner_upi' => ZENTRO_SUBSCRIPTION_UPI_ID, 'webhook_url' => 'https://zero-x-fam-api.ax71.in/receiver/webhook']);
+                echo json_encode(['success' => true, 'connection_id' => (int)$find->fetchColumn(), 'owner_upi' => ZENTRO_SUBSCRIPTION_UPI_ID, 'webhook_url' => 'https://zentrogateway.onrender.com/receiver/webhook']);
             }
             exit;
 
@@ -1157,7 +1160,7 @@ try {
             $deviceName = substr(preg_replace('/[[:cntrl:]]/', ' ', $deviceName) ?: 'Owner subscription phone', 0, 120);
             $stmt = $db->prepare("INSERT INTO sms_devices (user_id, connection_id, device_name, token_hash) VALUES (?, ?, ?, ?)");
             $stmt->execute([(int)$admin['id'], (int)$receiver['id'], $deviceName, hash('sha256', $deviceToken)]);
-            echo json_encode(['success' => true, 'device_token' => $deviceToken, 'sender_filter' => $receiver['sender_filter'], 'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $receiver['webhook_url'], 'message' => 'Copy this private key now. It will not be shown again.']);
+            echo json_encode(['success' => true, 'device_token' => $deviceToken, 'sender_filter' => $receiver['sender_filter'], 'webhook_url' => 'https://zentrogateway.onrender.com' . $receiver['webhook_url'], 'message' => 'Copy this private key now. It will not be shown again.']);
             exit;
 
         case 'admin/plan-purchases/update':

@@ -111,6 +111,10 @@ function zentro_unique_payment_amount($db, $userId, $upiId, $baseAmount) {
 function ensure_schema_updates($db) {
     static $done = false;
     if ($done) return;
+    // Schema checks are slow (dozens of round trips + DDL): run once per
+    // container / config version, not on every request.
+    $marker = zentro_schema_marker('core');
+    if (is_file($marker)) { $done = true; return; }
     try {
         $stmt = $db->query("SHOW COLUMNS FROM users LIKE 'transactions_quota'");
         if (!$stmt->fetch()) {
@@ -252,8 +256,14 @@ function ensure_schema_updates($db) {
         foreach ([['current_plan_id', 'INT NULL'], ['quota_period_started_at', 'DATETIME NULL'], ['quota_expires_at', 'DATETIME NULL'], ['quota_bonus', 'INT NOT NULL DEFAULT 0']] as $column) {
             try { $col = $db->query("SHOW COLUMNS FROM users LIKE '" . $column[0] . "'"); if (!$col->fetch()) $db->exec("ALTER TABLE users ADD COLUMN `" . $column[0] . "` " . $column[1]); } catch (Exception $e) {}
         }
+        @touch($marker);
     } catch (Exception $e) {}
     $done = true;
+}
+
+function zentro_schema_marker($name) {
+    $key = md5(DB_HOST . '|' . DB_NAME . '|' . filemtime(__FILE__));
+    return sys_get_temp_dir() . '/zentro-schema-' . $name . '-' . $key;
 }
 
 function get_user_quota_state($db, $userId) {
