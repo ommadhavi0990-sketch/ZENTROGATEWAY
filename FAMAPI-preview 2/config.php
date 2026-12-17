@@ -68,9 +68,10 @@ function get_db() {
         // A fixed offset is used because shared hosts often lack tz tables.
         PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '" . ZENTRO_TZ_OFFSET . "'",
     ];
-    // TiDB Cloud and other managed MySQL endpoints can require TLS. Configure
-    // DB_SSL_CA in the server environment; never put certificates in web root.
-    $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
+    // TiDB Cloud and other managed MySQL endpoints require TLS. Prefer an
+    // explicitly supplied CA, otherwise use the image's system CA bundle;
+    // never put certificates in the web root.
+    $sslCa = trim((string)(getenv('DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt'));
     $sslVerify = filter_var(getenv('DB_SSL_VERIFY') ?: '1', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     if ($sslCa !== '' && is_readable($sslCa)) {
         $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
