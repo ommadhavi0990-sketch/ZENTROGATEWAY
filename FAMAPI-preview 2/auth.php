@@ -172,7 +172,6 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
     </div>
 
     <div id="msgBox" class="msg"></div>
-    <a class="preview-link" href="dashboard.php?preview=1">Preview Dashboard — no login needed ↗</a>
   </div>
 </div>
 
