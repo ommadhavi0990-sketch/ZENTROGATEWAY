@@ -1,22 +1,67 @@
 RewriteEngine On
+RewriteBase /
 
-# API requests from the frontend use clean paths such as /api/auth/login.
-# Route them through api.php while passing the path as ?endpoint=...
-RewriteRule ^api(?:/(.*))?$ api.php?endpoint=$1 [QSA,L]
+# Route specific API endpoints to their legacy files
+RewriteRule ^api/qr$ qr.php [QSA,L]
+RewriteRule ^api/verify_order$ verify.php [QSA,L]
 
-# Clean application URLs used by the frontend.
-RewriteRule ^auth/?$ auth.php [L]
-RewriteRule ^dashboard/?$ dashboard.php [L]
-RewriteRule ^admin/?$ admin.php [L]
-RewriteRule ^docs/?$ docs.php [L]
-RewriteRule ^pay/?$ pay.php [L]
-RewriteRule ^verify/?$ verify.php [L]
-RewriteRule ^qr/?$ qr.php [L]
-RewriteRule ^start/?$ start.php [L]
-RewriteRule ^time-check/?$ time-check.php [L]
-RewriteRule ^connect-merchants/?$ connect-merchants-preview.php [L]
+# Route /api/ to api.php
+RewriteRule ^api/(.*)$ api.php?endpoint=$1 [QSA,L]
 
-# Let Apache serve real files/directories normally.
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
+# Receive forwarded bank/PhonePe/GPay/Paytm SMS alerts
+RewriteRule ^receiver/webhook$ api.php?endpoint=receiver/webhook [QSA,L]
+
+# Route /pay/{slug} to pay.php?slug={slug}
+RewriteRule ^pay/([a-zA-Z0-9_-]+)$ pay.php?slug=$1 [QSA,L]
+
+# Route /verify_order to verify.php
+RewriteRule ^verify_order$ verify.php [QSA,L]
+
+# Route /qr to qr.php
+RewriteRule ^qr$ qr.php [QSA,L]
+
+# Clean URLs - remove .php extension
+# If the request is not for a real file or directory
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+# Check if adding .php makes it a real file
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+)$ $1.php [L,QSA]
+
+# Redirect .php URLs to clean URLs (optional - removes .php from address bar)
+RewriteCond %{THE_REQUEST} /([^.]+)\.php [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+
+# Serve Android packages with the Android installer MIME type
+AddType application/vnd.android.package-archive .apk
+AddType image/webp .webp
+
+# ---- Security: never serve secrets, SQL dumps, notes or logs over the web ----
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.env.*|\.(sql|md|log|ini|bak|sh|json|lock|example)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(^\.env.*|\.(sql|md|log|ini|bak|sh|json|lock|example)$)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# Production must never expose development previews, backups, or project notes.
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)(preview|old-backup|verification|reference|todo|notes|delivery|\.env|\.sql|\.bak|\.log|\.ini|\.sh|\.json|\.example)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)(preview|old-backup|verification|reference|todo|notes|delivery|\.env|\.sql|\.bak|\.log|\.ini|\.sh|\.json|\.example)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# Explicitly reject common development route names.
+RewriteRule ^(?:.*-)?(?:preview|demo)(?:\.php|\.html)?$ - [F,L,NC]
+RewriteRule ^(?:.*-)?(?:old-backup|verification|reference|todo|notes)(?:\.php|\.html|\.md)?$ - [F,L,NC]

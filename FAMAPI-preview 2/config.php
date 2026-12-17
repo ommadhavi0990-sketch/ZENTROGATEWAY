@@ -68,45 +68,23 @@ function get_db() {
         // A fixed offset is used because shared hosts often lack tz tables.
         PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '" . ZENTRO_TZ_OFFSET . "'",
     ];
-    // TiDB Cloud Serverless rejects plaintext MySQL connections. Enable TLS
-    // automatically for TiDB Cloud hosts, or explicitly with DB_SSL=1.
-    $dbSsl = getenv('DB_SSL');
-    $isTidbCloud = stripos(DB_HOST, 'tidbcloud.com') !== false;
-    if ($dbSsl === '1' || ($dbSsl === false && $isTidbCloud)) {
-        $options[PDO::MYSQL_ATTR_SSL_CA] = getenv('DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt';
-        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    // TiDB Cloud and other managed MySQL endpoints can require TLS. Configure
+    // DB_SSL_CA in the server environment; never put certificates in web root.
+    $sslCa = trim((string)(getenv('DB_SSL_CA') ?: ''));
+    $sslVerify = filter_var(getenv('DB_SSL_VERIFY') ?: '1', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    if ($sslCa !== '' && is_readable($sslCa)) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $sslVerify !== false;
     }
     try {
         $db = new PDO($dsn, DB_USER, DB_PASS, $options);
-        bootstrap_base_schema($db);
         ensure_schema_updates($db);
         return $db;
     } catch (\PDOException $e) {
-        die('Database connection failed: ' . $e->getMessage());
+        error_log('ZENTRO database connection failed: ' . $e->getMessage());
+        http_response_code(503);
+        die('Service temporarily unavailable. Please try again later.');
     }
-}
-
-/**
- * Initialize the production base schema only for a genuinely empty database.
- * CREATE IF NOT EXISTS and INSERT IGNORE preserve existing users and rows.
- */
-function bootstrap_base_schema($db) {
-    static $done = false;
-    if ($done) return;
-    $tableCheck = $db->query("SHOW TABLES LIKE 'users'");
-    if (!$tableCheck->fetch()) {
-        $schemaPath = __DIR__ . '/fampay_setup.sql';
-        if (!is_readable($schemaPath)) {
-            throw new RuntimeException('Database schema file is missing: fampay_setup.sql');
-        }
-        $schema = preg_replace('/^\s*--.*$/m', '', file_get_contents($schemaPath));
-        foreach (preg_split('/;\s*(?:\r?\n|$)/', $schema) as $statement) {
-            $statement = trim($statement);
-            if ($statement === '') continue;
-            $db->exec($statement);
-        }
-    }
-    $done = true;
 }
 
 /** Allocate a non-colliding paise value among a merchant's active orders. */

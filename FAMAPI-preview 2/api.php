@@ -61,6 +61,33 @@ function require_admin() {
     return $user;
 }
 
+// Applies a paid plan purchase to the user (monthly plan or top-up pack).
+// Must be called inside a transaction, after the purchase row was claimed.
+function zentro_activate_plan_purchase($db, $userId, $planId, $quota, $isMonthly) {
+    if ((int)$isMonthly === 1) {
+        $userQuota = $db->prepare("SELECT COALESCE(transactions_quota, 0) AS remaining, current_plan_id FROM users WHERE id = ? FOR UPDATE");
+        $userQuota->execute([$userId]);
+        $previous = $userQuota->fetch() ?: ['remaining' => 0, 'current_plan_id' => null];
+        if (!empty($previous['current_plan_id'])) {
+            $prevState = get_user_quota_state($db, $userId);
+            $leftRaw = max(0, (int)($prevState['quota_total'] ?? 0) - (int)($prevState['quota_used'] ?? 0));
+            $bonus = min(max(0, (int)($prevState['quota_bonus'] ?? 0)), $leftRaw);
+        } else {
+            $bonus = max(0, (int)$previous['remaining']);
+        }
+        $periodStart = new DateTimeImmutable('now');
+        $periodEnd = $periodStart->modify('+1 month');
+        $startText = $periodStart->format('Y-m-d H:i:s');
+        $endText = $periodEnd->format('Y-m-d H:i:s');
+        $db->prepare("UPDATE users SET transactions_quota = ?, current_plan_id = ?, quota_period_started_at = ?, quota_expires_at = ?, quota_bonus = ? WHERE id = ?")
+           ->execute([(int)$quota + $bonus, $planId, $startText, $endText, $bonus, $userId]);
+        return ['kind' => 'plan', 'period_start' => $startText, 'period_end' => $endText];
+    }
+    $db->prepare("UPDATE users SET transactions_quota = COALESCE(transactions_quota,0) + ?, quota_bonus = COALESCE(quota_bonus,0) + ? WHERE id = ?")
+       ->execute([(int)$quota, (int)$quota, $userId]);
+    return ['kind' => 'topup', 'period_start' => null, 'period_end' => null];
+}
+
 $db = get_db();
 
 function ensure_sms_pairing_tables($db) {
@@ -331,7 +358,7 @@ try {
             $saved = $db->prepare("SELECT id FROM merchant_connections WHERE user_id = ? AND provider = ? AND upi_id = ? LIMIT 1");
             $saved->execute([$user['id'], $provider, $upi]);
             $connection_id = (int)$saved->fetchColumn();
-            echo json_encode(['success' => true, 'message' => 'Merchant profile saved. Generate a manual device key to connect the Android app.', 'connection_id' => $connection_id, 'webhook_url' => 'https://zero-x-fam-api.vuna.in' . $webhook, 'provider' => $provider]);
+            echo json_encode(['success' => true, 'message' => 'Merchant profile saved. Generate a manual device key to connect the Android app.', 'connection_id' => $connection_id, 'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $webhook, 'provider' => $provider]);
             exit;
 
         case 'user/merchant-connections/pairing-code':
@@ -465,7 +492,7 @@ try {
                 'connection_id' => $connection_id,
                 'merchant_name' => $merchant['merchant_name'],
                 'sender_filter' => $merchant['sender_filter'],
-                'webhook_url' => 'https://zero-x-fam-api.vuna.in' . $merchant['webhook_url'],
+                'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $merchant['webhook_url'],
                 'device_name' => $device_name,
                 'device_token' => $device_token,
                 'message' => 'Copy this device key now. For security it will not be displayed again.'
@@ -946,17 +973,27 @@ try {
                 exit;
             }
 
-            $pendingStmt = $db->prepare("SELECT pp.order_id, pp.plan_id FROM plan_purchases pp JOIN orders o ON o.order_id = pp.order_id WHERE pp.user_id = ? AND pp.status = 'pending' AND o.status = 'pending' AND o.expires_at > NOW() ORDER BY pp.id DESC LIMIT 1");
+            $pendingStmt = $db->prepare("SELECT pp.order_id, pp.plan_id, pp.amount FROM plan_purchases pp JOIN orders o ON o.order_id = pp.order_id WHERE pp.user_id = ? AND pp.status = 'pending' AND o.status = 'pending' AND o.expires_at > NOW() ORDER BY pp.id DESC LIMIT 1");
             $pendingStmt->execute([$user['id']]);
             $pendingPurchase = $pendingStmt->fetch();
             if ($pendingPurchase) {
                 if ((int)$pendingPurchase['plan_id'] === $plan_id) {
-                    echo json_encode(['success' => true, 'payment_url' => '/pay.php?order_id=' . rawurlencode($pendingPurchase['order_id'])]);
+                    // Re-use the open order ONLY if the plan price has not changed since it was
+                    // created (amount = price + unique paise offset 0..99). If the owner edited the
+                    // price, the old QR is stale: cancel it and fall through to create a fresh order.
+                    $baseCents = (int)round((float)$plan['price'] * 100);
+                    $pendingCents = (int)round((float)$pendingPurchase['amount'] * 100);
+                    if ($pendingCents >= $baseCents && $pendingCents < $baseCents + 100) {
+                        echo json_encode(['success' => true, 'payment_url' => '/pay.php?order_id=' . rawurlencode($pendingPurchase['order_id'])]);
+                        exit;
+                    }
+                    $db->prepare("UPDATE orders SET status = 'failed' WHERE order_id = ? AND status = 'pending'")->execute([$pendingPurchase['order_id']]);
+                    $db->prepare("UPDATE plan_purchases SET status = 'failed' WHERE order_id = ? AND status = 'pending'")->execute([$pendingPurchase['order_id']]);
+                } else {
+                    http_response_code(409);
+                    echo json_encode(['success' => false, 'message' => 'You already have a pending plan payment. Finish it or let it expire before choosing another plan.']);
                     exit;
                 }
-                http_response_code(409);
-                echo json_encode(['success' => false, 'message' => 'You already have a pending plan payment. Finish it or let it expire before choosing another plan.']);
-                exit;
             }
             
             // Subscription payments are owner revenue: never use a customer's
@@ -1103,7 +1140,7 @@ try {
                 $stmt->execute([(int)$admin['id'], $name, $provider, ZENTRO_SUBSCRIPTION_UPI_ID, $mobile, $sender, '/receiver/webhook', $hash]);
                 $find = $db->prepare("SELECT id FROM merchant_connections WHERE user_id = ? AND LOWER(upi_id) = LOWER(?) LIMIT 1");
                 $find->execute([(int)$admin['id'], ZENTRO_SUBSCRIPTION_UPI_ID]);
-                echo json_encode(['success' => true, 'connection_id' => (int)$find->fetchColumn(), 'owner_upi' => ZENTRO_SUBSCRIPTION_UPI_ID, 'webhook_url' => 'https://zero-x-fam-api.vuna.in/receiver/webhook']);
+                echo json_encode(['success' => true, 'connection_id' => (int)$find->fetchColumn(), 'owner_upi' => ZENTRO_SUBSCRIPTION_UPI_ID, 'webhook_url' => 'https://zero-x-fam-api.ax71.in/receiver/webhook']);
             }
             exit;
 
@@ -1120,7 +1157,71 @@ try {
             $deviceName = substr(preg_replace('/[[:cntrl:]]/', ' ', $deviceName) ?: 'Owner subscription phone', 0, 120);
             $stmt = $db->prepare("INSERT INTO sms_devices (user_id, connection_id, device_name, token_hash) VALUES (?, ?, ?, ?)");
             $stmt->execute([(int)$admin['id'], (int)$receiver['id'], $deviceName, hash('sha256', $deviceToken)]);
-            echo json_encode(['success' => true, 'device_token' => $deviceToken, 'sender_filter' => $receiver['sender_filter'], 'webhook_url' => 'https://zero-x-fam-api.vuna.in' . $receiver['webhook_url'], 'message' => 'Copy this private key now. It will not be shown again.']);
+            echo json_encode(['success' => true, 'device_token' => $deviceToken, 'sender_filter' => $receiver['sender_filter'], 'webhook_url' => 'https://zero-x-fam-api.ax71.in' . $receiver['webhook_url'], 'message' => 'Copy this private key now. It will not be shown again.']);
+            exit;
+
+        case 'admin/plan-purchases/update':
+            if ($method !== 'POST') break;
+            $admin = require_admin();
+            $purchaseId = (int)($input['purchase_id'] ?? 0);
+            $newStatus = (string)($input['status'] ?? '');
+            if ($purchaseId <= 0 || !in_array($newStatus, ['success', 'failed'], true)) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Invalid purchase or status.']);
+                exit;
+            }
+            try {
+                $db->beginTransaction();
+                $q = $db->prepare("SELECT pp.id, pp.user_id, pp.plan_id, pp.status, pp.order_id, pl.quota, pl.monthly_subscription FROM plan_purchases pp JOIN plans pl ON pl.id = pp.plan_id WHERE pp.id = ? FOR UPDATE");
+                $q->execute([$purchaseId]);
+                $pp = $q->fetch();
+                if (!$pp) {
+                    $db->rollBack();
+                    http_response_code(404);
+                    echo json_encode(['success' => false, 'message' => 'Purchase not found.']);
+                    exit;
+                }
+                if ($newStatus === 'failed') {
+                    if ($pp['status'] !== 'pending') {
+                        $db->rollBack();
+                        http_response_code(409);
+                        echo json_encode(['success' => false, 'message' => 'Only pending payments can be marked failed (current: ' . $pp['status'] . ').']);
+                        exit;
+                    }
+                    $db->prepare("UPDATE plan_purchases SET status = 'failed' WHERE id = ? AND status = 'pending'")->execute([$pp['id']]);
+                    $db->prepare("UPDATE orders SET status = 'failed' WHERE order_id = ? AND status = 'pending'")->execute([$pp['order_id']]);
+                    $db->commit();
+                    echo json_encode(['success' => true, 'message' => 'Payment marked as failed.']);
+                    exit;
+                }
+                // success: allowed from pending, or from failed/expired (owner saw the money arrive late)
+                if (!in_array($pp['status'], ['pending', 'failed', 'expired'], true)) {
+                    $db->rollBack();
+                    http_response_code(409);
+                    echo json_encode(['success' => false, 'message' => 'This payment is already ' . $pp['status'] . '.']);
+                    exit;
+                }
+                $claim = $db->prepare("UPDATE plan_purchases SET status = 'success' WHERE id = ? AND status IN ('pending','failed','expired')");
+                $claim->execute([$pp['id']]);
+                if ($claim->rowCount() !== 1) {
+                    $db->rollBack();
+                    http_response_code(409);
+                    echo json_encode(['success' => false, 'message' => 'Payment was already processed.']);
+                    exit;
+                }
+                $db->prepare("UPDATE orders SET status = 'success', transaction_id = 'ADMIN-MANUAL', sender_name = 'Owner manual approval', payment_time = ?, verification_source = 'admin_manual', verification_at = NOW() WHERE order_id = ? AND status IN ('pending','failed','expired')")
+                   ->execute([date('d-m-Y H:i:s'), $pp['order_id']]);
+                $applied = zentro_activate_plan_purchase($db, (int)$pp['user_id'], (int)$pp['plan_id'], (int)$pp['quota'], (int)$pp['monthly_subscription']);
+                if ($applied['period_start']) {
+                    $db->prepare("UPDATE plan_purchases SET period_start = ?, period_end = ? WHERE id = ?")->execute([$applied['period_start'], $applied['period_end'], $pp['id']]);
+                }
+                $db->commit();
+                echo json_encode(['success' => true, 'message' => 'Payment marked as success and the plan was activated for the user.']);
+            } catch (Exception $e) {
+                if ($db->inTransaction()) $db->rollBack();
+                http_response_code(500);
+                echo json_encode(['success' => false, 'message' => 'Could not update this payment.']);
+            }
             exit;
 
         case 'admin/plan-purchases':
