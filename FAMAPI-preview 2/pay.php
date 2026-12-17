@@ -1676,7 +1676,7 @@ window.zxCelebrate=function(ov){
         verifyInFlight = true;
         const url = pageSlug 
             ? ('/pay/' + pageSlug + '?action=verify&order_id=' + encodeURIComponent(orderId) + '&slug=' + encodeURIComponent(pageSlug) + '&_ts=' + Date.now())
-            : ('/pay.php?action=verify&order_id=' + encodeURIComponent(orderId) + '&_ts=' + Date.now());
+            : ('/pay?action=verify&order_id=' + encodeURIComponent(orderId) + '&_ts=' + Date.now());
         
         try {
             const xhr = new _OriginalXHR();
@@ -1702,9 +1702,13 @@ window.zxCelebrate=function(ov){
         } catch(e) {}
     }
 
+    // UPI app se wapas aate hi turant check
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) verifyPayment(); });
+    window.addEventListener('focus', verifyPayment);
+
     setTimeout(() => {
         verifyPayment();
-        verifyTimer = setInterval(verifyPayment, 3000);
+        verifyTimer = setInterval(verifyPayment, 2000);
     }, 3000);
 })();
 </script>

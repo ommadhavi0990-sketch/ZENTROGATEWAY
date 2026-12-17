@@ -678,6 +678,24 @@ try {
                             $db->prepare("UPDATE users SET transactions_quota = GREATEST(0, transactions_quota - 1) WHERE id = ? AND role <> 'admin'")->execute([$connection['user_id']]);
                         }
                         $status = 'verified'; $message = 'Payment verified from SMS webhook'; $verifiedOrder = $order['order_id'];
+                        // Plan order: buyer ke dashboard kholne ka wait kiye bina activate karo.
+                        // Fail hua to purchase pending rahegi aur dashboard wala check ise activate karega.
+                        if (!empty($order['plan_purchase_id'])) {
+                            try {
+                                $db->beginTransaction();
+                                $q = $db->prepare("SELECT pp.user_id, pp.plan_id, pl.quota, pl.monthly_subscription FROM plan_purchases pp JOIN plans pl ON pl.id = pp.plan_id WHERE pp.id = ? AND pp.status = 'pending' FOR UPDATE");
+                                $q->execute([$order['plan_purchase_id']]);
+                                if ($pp = $q->fetch()) {
+                                    $db->prepare("UPDATE plan_purchases SET status = 'success' WHERE id = ?")->execute([$order['plan_purchase_id']]);
+                                    $applied = zentro_activate_plan_purchase($db, (int)$pp['user_id'], (int)$pp['plan_id'], (int)$pp['quota'], (int)$pp['monthly_subscription']);
+                                    if (!empty($applied['period_start'])) $db->prepare("UPDATE plan_purchases SET period_start = ?, period_end = ? WHERE id = ?")->execute([$applied['period_start'], $applied['period_end'], $order['plan_purchase_id']]);
+                                }
+                                $db->commit();
+                            } catch (Throwable $e) {
+                                if ($db->inTransaction()) $db->rollBack();
+                                error_log('Plan auto-activation failed: ' . $e->getMessage());
+                            }
+                        }
                     }
                 }
             }
