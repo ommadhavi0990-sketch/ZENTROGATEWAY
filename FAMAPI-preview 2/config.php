@@ -78,11 +78,35 @@ function get_db() {
     }
     try {
         $db = new PDO($dsn, DB_USER, DB_PASS, $options);
+        bootstrap_base_schema($db);
         ensure_schema_updates($db);
         return $db;
     } catch (\PDOException $e) {
         die('Database connection failed: ' . $e->getMessage());
     }
+}
+
+/**
+ * Initialize the production base schema only for a genuinely empty database.
+ * CREATE IF NOT EXISTS and INSERT IGNORE preserve existing users and rows.
+ */
+function bootstrap_base_schema($db) {
+    static $done = false;
+    if ($done) return;
+    $tableCheck = $db->query("SHOW TABLES LIKE 'users'");
+    if (!$tableCheck->fetch()) {
+        $schemaPath = __DIR__ . '/fampay_setup.sql';
+        if (!is_readable($schemaPath)) {
+            throw new RuntimeException('Database schema file is missing: fampay_setup.sql');
+        }
+        $schema = preg_replace('/^\s*--.*$/m', '', file_get_contents($schemaPath));
+        foreach (preg_split('/;\s*(?:\r?\n|$)/', $schema) as $statement) {
+            $statement = trim($statement);
+            if ($statement === '') continue;
+            $db->exec($statement);
+        }
+    }
+    $done = true;
 }
 
 /** Allocate a non-colliding paise value among a merchant's active orders. */
