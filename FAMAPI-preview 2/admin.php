@@ -1,3 +1,122 @@
+<?php
+// ---------------------------------------------------------------------------
+// ZENTRO ADMIN GATE
+// The admin panel HTML is sent ONLY to a verified admin. Everyone else
+// (logged-out visitors, normal users, banned users, forged localStorage)
+// just sees a plain 404 page and never receives the panel code.
+//   1) Plain visit to /admin  -> tiny loader page (no panel code inside).
+//   2) Loader sends the saved login token to this same URL.
+//   3) Server checks the token + role = admin in the database.
+//        admin     -> real panel HTML is returned
+//        otherwise -> 404, loader shows "Page not found"
+// ---------------------------------------------------------------------------
+header('X-Robots-Tag: noindex, nofollow, noarchive');
+header('Cache-Control: no-store, no-cache, must-revalidate, private');
+header('Pragma: no-cache');
+header('Vary: Authorization');
+
+function zentro_admin_bearer_token() {
+    $h = '';
+    if (function_exists('getallheaders')) {
+        foreach (getallheaders() as $k => $v) {
+            if (strcasecmp($k, 'Authorization') === 0) { $h = $v; }
+        }
+    }
+    if ($h === '' && isset($_SERVER['HTTP_AUTHORIZATION'])) { $h = $_SERVER['HTTP_AUTHORIZATION']; }
+    if ($h === '' && isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) { $h = $_SERVER['REDIRECT_HTTP_AUTHORIZATION']; }
+    return preg_match('/^Bearer\s+(\S+)/i', $h, $m) ? $m[1] : null;
+}
+
+$zentroIsPanelRequest = (($_SERVER['HTTP_X_ZENTRO_PANEL'] ?? '') === '1');
+
+if (!$zentroIsPanelRequest) {
+    // Step 1: loader only. Contains no admin code.
+    header('Content-Type: text/html; charset=utf-8');
+    ?><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Aukat Check Failed 😂</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;
+    background-image:radial-gradient(circle at 20% 30%,rgba(239,68,68,.12),transparent 40%),radial-gradient(circle at 80% 70%,rgba(245,166,35,.12),transparent 40%)}
+  #nf{display:none;max-width:560px}
+  .big{font-size:84px;line-height:1;animation:wob 1.6s ease-in-out infinite;display:inline-block}
+  .tag{display:inline-block;margin:14px 0 6px;padding:6px 14px;border:1px solid rgba(239,68,68,.6);color:#ef4444;border-radius:999px;font-weight:800;letter-spacing:2px;font-size:13px}
+  h1{font-size:30px;line-height:1.25;margin:10px 0 10px;color:#f5a623;text-transform:uppercase;text-shadow:0 0 24px rgba(245,166,35,.45)}
+  p{color:#b5b5b5;margin:6px 0;font-size:16px}
+  .sub{margin-bottom:24px}
+  a{display:inline-block;color:#000;background:#f5a623;text-decoration:none;font-weight:800;padding:12px 26px;border-radius:12px;box-shadow:0 0 24px rgba(245,166,35,.4)}
+  a:active{transform:scale(.97)}
+  @keyframes wob{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+  @media(max-width:480px){h1{font-size:24px}.big{font-size:68px}}
+</style>
+</head>
+<body>
+<div id="nf">
+  <div class="big">🤡</div>
+  <div class="tag">ACCESS DENIED · 404</div>
+  <h1>Kya re bhadwe,<br>aukat hai teri admin banne ki? 😂</h1>
+  <p>Ye panel sirf <b>OWNER</b> ke liye hai.</p>
+  <p class="sub">Admin banne ka sapna mat dekh, chal nikal yahan se 😎</p>
+  <a href="/">Ghar wapas ja 🏠</a>
+</div>
+<script>
+(function () {
+  function notFound() {
+    document.getElementById('nf').style.display = 'block';
+  }
+  var token = null;
+  try { token = localStorage.getItem('fampay_token'); } catch (e) {}
+  if (!token) { notFound(); return; }
+  fetch('/admin', {
+    headers: { 'Authorization': 'Bearer ' + token, 'X-Zentro-Panel': '1' },
+    cache: 'no-store',
+    credentials: 'same-origin'
+  }).then(function (r) {
+    if (!r.ok) { throw new Error('denied'); }
+    return r.text();
+  }).then(function (html) {
+    document.open();
+    document.write(html);
+    document.close();
+  }).catch(notFound);
+})();
+</script>
+</body>
+</html>
+<?php
+    exit;
+}
+
+// Step 3: panel request. Verify the token and the admin role on the server.
+$zentroAdminOk = false;
+$zentroToken = zentro_admin_bearer_token();
+if ($zentroToken) {
+    try {
+        require_once __DIR__ . '/config.php';
+        require_once __DIR__ . '/jwt.php';
+        $zentroDecoded = decode_jwt($zentroToken);
+        $zentroDb = get_db();
+        $zentroStmt = $zentroDb->prepare('SELECT role FROM users WHERE id = ?');
+        $zentroStmt->execute([(int)($zentroDecoded['user_id'] ?? 0)]);
+        $zentroRow = $zentroStmt->fetch();
+        $zentroAdminOk = ($zentroRow && ($zentroRow['role'] ?? '') === 'admin');
+    } catch (Throwable $e) {
+        $zentroAdminOk = false;
+    }
+}
+if (!$zentroAdminOk) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Not Found';
+    exit;
+}
+header('Content-Type: text/html; charset=utf-8');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -529,8 +648,8 @@ body > .main-content{position:fixed;left:280px;right:0;top:0;bottom:0;width:auto
                 </div>
             </div>
             <div class="card" style="padding:0; overflow:hidden; margin-top:30px;">
-                <div class="card-header" style="padding:22px 24px; margin:0;"><div class="card-title">All Plan Purchases</div><button class="btn btn-outline btn-sm" onclick="fetchPlanPurchases()">Refresh</button></div>
-                <div style="overflow-x:auto;"><table id="plan-purchases-table"><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Status</th><th>Order</th><th>Purchased</th><th>Period End</th><th>UTR</th></tr></thead><tbody><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">Loading...</td></tr></tbody></table></div>
+                <div class="card-header" style="padding:22px 24px; margin:0; flex-wrap:wrap; gap:10px;"><div class="card-title">All Plan Purchases <span id="pending-count-badge" class="badge badge-warning" style="display:none; margin-left:8px;"></span></div><div style="display:flex; gap:10px; align-items:center;"><select id="purchase-filter" class="input-field" style="width:auto; padding:8px 12px;" onchange="fetchPlanPurchases()"><option value="all">All</option><option value="pending">Pending only</option><option value="success">Success</option><option value="failed">Failed</option></select><button class="btn btn-outline btn-sm" onclick="fetchPlanPurchases()">Refresh</button></div></div>
+                <div style="overflow-x:auto;"><table id="plan-purchases-table"><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Status</th><th>Order</th><th>Purchased</th><th>Period End</th><th>UTR</th><th>Action</th></tr></thead><tbody><tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px;">Loading...</td></tr></tbody></table></div>
             </div>
         </div>
 
@@ -1090,12 +1209,37 @@ body > .main-content{position:fixed;left:280px;right:0;top:0;bottom:0;width:auto
     }
     async function fetchPlanPurchases() {
         const tbody = document.querySelector('#plan-purchases-table tbody');
+        const filter = document.getElementById('purchase-filter')?.value || 'all';
         try {
             const res = await fetch('/api/admin/plan-purchases', { headers });
             const data = await res.json();
-            const purchases = data.purchases || [];
-            tbody.innerHTML = purchases.length ? purchases.map(p => `<tr><td>${escapeAdminHtml(p.username)}<br><small style="color:var(--muted)">${escapeAdminHtml(p.email)}</small></td><td>${escapeAdminHtml(p.plan_name)}<br><small>${Number(p.quota).toLocaleString()} TXNs</small></td><td>₹${Number(p.amount).toFixed(2)}</td><td><span class="badge ${p.status === 'success' ? 'badge-success' : p.status === 'pending' ? 'badge-warning' : 'badge-danger'}">${escapeAdminHtml(p.status)}</span></td><td>${escapeAdminHtml(p.order_id)}</td><td>${escapeAdminHtml(p.created_at)}</td><td>${escapeAdminHtml(p.period_end || '—')}</td><td>${escapeAdminHtml(p.utr || '—')}</td></tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">No plan purchases yet.</td></tr>';
-        } catch (err) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px;">Could not load purchase history.</td></tr>'; }
+            const all = data.purchases || [];
+            const pendingCount = all.filter(p => p.status === 'pending').length;
+            const badge = document.getElementById('pending-count-badge');
+            if (badge) { badge.textContent = pendingCount + ' pending'; badge.style.display = pendingCount ? 'inline-block' : 'none'; }
+            const purchases = filter === 'all' ? all : all.filter(p => p.status === filter);
+            const actions = p => {
+                if (p.status === 'pending') return `<div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-sm" style="background:rgba(0,214,143,.15); color:#00d68f; border:1px solid rgba(0,214,143,.4);" onclick="setPurchaseStatus(${Number(p.id)}, 'success')">✔ Success</button><button class="btn btn-sm" style="background:rgba(255,77,106,.15); color:#ff4d6a; border:1px solid rgba(255,77,106,.4);" onclick="setPurchaseStatus(${Number(p.id)}, 'failed')">✖ Failed</button></div>`;
+                if (p.status === 'failed') return `<button class="btn btn-sm" style="background:rgba(0,214,143,.15); color:#00d68f; border:1px solid rgba(0,214,143,.4);" onclick="setPurchaseStatus(${Number(p.id)}, 'success')">✔ Mark Success</button>`;
+                return '—';
+            };
+            tbody.innerHTML = purchases.length ? purchases.map(p => `<tr><td>${escapeAdminHtml(p.username)}<br><small style="color:var(--muted)">${escapeAdminHtml(p.email)}</small></td><td>${escapeAdminHtml(p.plan_name)}<br><small>${Number(p.quota).toLocaleString()} TXNs</small></td><td>₹${Number(p.amount).toFixed(2)}</td><td><span class="badge ${p.status === 'success' ? 'badge-success' : p.status === 'pending' ? 'badge-warning' : 'badge-danger'}">${escapeAdminHtml(p.status)}</span></td><td>${escapeAdminHtml(p.order_id)}</td><td>${escapeAdminHtml(p.created_at)}</td><td>${escapeAdminHtml(p.period_end || '—')}</td><td>${escapeAdminHtml(p.utr || '—')}</td><td>${actions(p)}</td></tr>`).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px;">No plan purchases found.</td></tr>';
+        } catch (err) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px;">Could not load purchase history.</td></tr>'; }
+    }
+    async function setPurchaseStatus(purchaseId, status) {
+        const msg = status === 'success'
+            ? 'Mark this payment as SUCCESS? The plan will be activated for the user right now.'
+            : 'Mark this payment as FAILED? The user will have to pay again.';
+        if (!confirm(msg)) return;
+        try {
+            const res = await fetch('/api/admin/plan-purchases/update', { method: 'POST', headers, body: JSON.stringify({ purchase_id: purchaseId, status }) });
+            const data = await res.json();
+            if (!data.success) return showToast(data.message || 'Could not update the payment.', 'error');
+            showToast(data.message);
+            fetchPlanPurchases();
+            loadAdminDashboard();
+            fetchUsers();
+        } catch (err) { showToast('Network error', 'error'); }
     }
 
     // Init
