@@ -84,6 +84,8 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
 .msg.error{background:rgba(255,122,138,.1);border:1px solid rgba(255,122,138,.35);color:var(--bad);animation:shake .45s}
 .msg.success{background:rgba(182,255,122,.1);border:1px solid rgba(182,255,122,.35);color:var(--lime)}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.preview-link{display:inline-flex;align-items:center;gap:8px;margin-top:24px;color:var(--cyan);font:500 .8rem var(--mono);transition:.25s}
+.preview-link:hover{color:#fff;gap:12px}
 .foot-note{margin-top:14px;color:#6c7aa8;font-size:.78rem}
 
 @media(max-width:860px){
@@ -170,12 +172,13 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
     </div>
 
     <div id="msgBox" class="msg"></div>
+    <a class="preview-link" href="dashboard.php?preview=1">Preview Dashboard — no login needed ↗</a>
   </div>
 </div>
 
 <script>
     function zentroPostLoginPath(role) {
-        if (role === 'admin') return '/admin';
+        // Admins also land on the normal dashboard; the admin panel opens only via /admin
         const requested = new URLSearchParams(window.location.search).get('return_to');
         return requested === '/dashboard.php?tab=plans' ? requested : '/dashboard';
     }
