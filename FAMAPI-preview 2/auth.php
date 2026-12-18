@@ -301,58 +301,65 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
         btn.innerText = type === 'login' ? 'Login to Dashboard' : 'Create Account';
     }
 
-    /* ---------- Continue with Google ---------- */
+    /* ---------- Continue with Google (Firebase) ---------- */
     (function () {
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDFuCYRAnT7mVKGNYxqnmj3ysRK0nTPao0",
+            authDomain: "zentro-8c117.firebaseapp.com",
+            projectId: "zentro-8c117",
+            appId: "1:864847354729:web:426abd17c21d54a8537bf8"
+        };
+        const FB_VER = '10.14.1';
         const msgBox = document.getElementById('msgBox');
         const gButtons = document.querySelectorAll('.btn-google');
         function showMsg(kind, text) { msgBox.className = 'msg ' + kind; msgBox.textContent = text; msgBox.style.display = 'block'; }
         function setBusy(on) { gButtons.forEach(b => { b.disabled = on; b.classList.toggle('busy', on); }); }
-        function rand() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); }
-
-        async function startGoogle() {
-            setBusy(true);
-            try {
-                const res = await fetch('/google-login?config=1', { cache: 'no-store' });
-                const cfg = await res.json();
-                if (!cfg || !cfg.client_id) {
-                    showMsg('error', 'Google login is not set up yet. Please use username and password.');
-                    setBusy(false);
-                    return;
-                }
-                const state = rand(), nonce = rand();
-                sessionStorage.setItem('zentro_g_state', state);
-                sessionStorage.setItem('zentro_g_nonce', nonce);
-                const rt = new URLSearchParams(location.search).get('return_to');
-                if (rt) sessionStorage.setItem('zentro_g_return', rt); else sessionStorage.removeItem('zentro_g_return');
-                const q = new URLSearchParams({
-                    client_id: cfg.client_id,
-                    redirect_uri: location.origin + '/auth',
-                    response_type: 'id_token',
-                    scope: 'openid email profile',
-                    nonce: nonce,
-                    state: state,
-                    prompt: 'select_account'
-                });
-                location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + q.toString();
-            } catch (err) {
-                showMsg('error', 'Could not start Google login. Please try again.');
-                setBusy(false);
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('load-failed'));
+                document.head.appendChild(s);
+            });
+        }
+        let fbReady = null;
+        function loadFirebase() {
+            if (!fbReady) {
+                fbReady = (async () => {
+                    await loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-app-compat.js');
+                    await loadScript('https://www.gstatic.com/firebasejs/' + FB_VER + '/firebase-auth-compat.js');
+                    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                    return firebase.auth();
+                })();
+                fbReady.catch(() => { fbReady = null; });
             }
+            return fbReady;
         }
 
-        async function finishGoogle(idToken, nonce) {
+        function friendly(err) {
+            const c = err && err.code || '';
+            if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return 'Google sign-in was cancelled.';
+            if (c === 'auth/unauthorized-domain') return 'This website is not authorized in Firebase yet. Add zentrogateway.onrender.com in Firebase > Authentication > Settings > Authorized domains.';
+            if (c === 'auth/operation-not-allowed') return 'Google sign-in is not enabled in Firebase (Authentication > Sign-in method > Google).';
+            if (c === 'auth/network-request-failed') return 'Network error. Please check your internet and try again.';
+            if (err && err.message === 'load-failed') return 'Could not load Google sign-in. Please check your internet and try again.';
+            return 'Google sign-in failed. Please try again.';
+        }
+
+        async function finishGoogle(user, auth) {
             setBusy(true);
             showMsg('success', 'Signing you in with Google...');
             try {
+                const idToken = await user.getIdToken(true);
                 const res = await fetch('/google-login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id_token: idToken, nonce: nonce })
+                    body: JSON.stringify({ firebase_token: idToken })
                 });
                 const text = await res.text();
                 let r;
                 try { r = text ? JSON.parse(text) : {}; }
                 catch (e) { throw new Error('Server returned an unexpected response (HTTP ' + res.status + ').'); }
+                try { await auth.signOut(); } catch (e) {}
                 if (r.success) {
                     localStorage.setItem('fampay_token', r.token);
                     localStorage.setItem('fampay_role', r.user.role);
@@ -366,26 +373,38 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
             setBusy(false);
         }
 
+        async function startGoogle() {
+            setBusy(true);
+            try {
+                const auth = await loadFirebase();
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                try {
+                    const cred = await auth.signInWithPopup(provider);
+                    await finishGoogle(cred.user, auth);
+                } catch (err) {
+                    const c = err && err.code || '';
+                    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+                        sessionStorage.setItem('zentro_g_redirect', '1');
+                        await auth.signInWithRedirect(provider);
+                        return;
+                    }
+                    throw err;
+                }
+            } catch (err) {
+                showMsg('error', friendly(err));
+                setBusy(false);
+            }
+        }
         gButtons.forEach(b => b.addEventListener('click', startGoogle));
 
-        // Coming back from Google: the token arrives in the URL after the #
-        const h = location.hash.replace(/^#/, '');
-        if (h && /(^|&)(id_token|error)=/.test(h)) {
-            const p = new URLSearchParams(h);
-            const savedState = sessionStorage.getItem('zentro_g_state');
-            const nonce = sessionStorage.getItem('zentro_g_nonce');
-            const rt = sessionStorage.getItem('zentro_g_return');
-            sessionStorage.removeItem('zentro_g_state');
-            sessionStorage.removeItem('zentro_g_nonce');
-            sessionStorage.removeItem('zentro_g_return');
-            history.replaceState(null, '', location.pathname + (rt ? '?return_to=' + encodeURIComponent(rt) : ''));
-            if (p.get('error')) {
-                showMsg('error', p.get('error') === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
-            } else if (!savedState || !nonce || p.get('state') !== savedState) {
-                showMsg('error', 'Google sign-in session expired. Please try again.');
-            } else {
-                finishGoogle(p.get('id_token'), nonce);
-            }
+        // Returning from the redirect fallback (only used when a popup is blocked)
+        if (sessionStorage.getItem('zentro_g_redirect')) {
+            sessionStorage.removeItem('zentro_g_redirect');
+            setBusy(true);
+            loadFirebase().then(auth => auth.getRedirectResult().then(res => {
+                if (res && res.user) finishGoogle(res.user, auth); else setBusy(false);
+            })).catch(err => { showMsg('error', friendly(err)); setBusy(false); });
         }
     })();
 
