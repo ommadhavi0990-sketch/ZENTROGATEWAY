@@ -59,7 +59,7 @@ if (!$zentroIsPanelRequest) {
 <div id="nf">
   <div class="big">🤡</div>
   <div class="tag">ACCESS DENIED · 404</div>
-  <h1>Kya re bhadwe,<br>aukat hai teri admin banne ki? 😂</h1>
+  <h1>Lund jaise shakal ka,<br>admin banne ki aukat bhi hai kya teri? 😂</h1>
   <p>Ye panel sirf <b>OWNER</b> ke liye hai.</p>
   <p class="sub">Admin banne ka sapna mat dekh, chal nikal yahan se 😎</p>
   <a href="/">Ghar wapas ja 🏠</a>
