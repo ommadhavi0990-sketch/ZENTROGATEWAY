@@ -88,6 +88,23 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
 .preview-link:hover{color:#fff;gap:12px}
 .foot-note{margin-top:14px;color:#6c7aa8;font-size:.78rem}
 
+/* continue with google - glass button */
+.or-divider{display:flex;align-items:center;gap:12px;margin:22px 0 16px;color:var(--muted);font:500 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.btn-google{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:15px 16px;border-radius:14px;cursor:pointer;overflow:hidden;color:#fff;font:600 .98rem var(--body);letter-spacing:.01em;
+  border:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 55%,rgba(110,231,255,.08));
+  -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+  box-shadow:0 12px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06);
+  transition:transform .25s,border-color .25s,box-shadow .25s,background .25s}
+.btn-google::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.btn-google:hover{transform:translateY(-2px);border-color:rgba(110,231,255,.55);background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08) 55%,rgba(139,124,255,.14));box-shadow:0 16px 44px rgba(110,231,255,.22),0 0 0 4px rgba(110,231,255,.08),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-google:hover::before{transform:translateX(130%)}
+.btn-google:active{transform:translateY(0) scale(.99)}
+.btn-google svg{width:21px;height:21px;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.btn-google:disabled{opacity:.7;cursor:wait;transform:none}
+.btn-google.busy span::after{content:'';display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}
+
 @media(max-width:860px){
   body{align-items:flex-start;padding:70px 14px 24px}
   .auth-container{grid-template-columns:1fr;min-height:0;border-radius:26px}
@@ -146,6 +163,9 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
         </div>
         <button type="submit" class="btn-full" id="login-btn">Login to Dashboard</button>
       </form>
+        <div class="or-divider">or</div>
+        <button type="button" class="btn-google" data-google="1"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+
     </div>
 
     <div id="register-view" class="view">
@@ -169,6 +189,9 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
         </div>
         <button type="submit" class="btn-full" id="reg-btn">Create Account</button>
       </form>
+        <div class="or-divider">or</div>
+        <button type="button" class="btn-google" data-google="1"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+
     </div>
 
     <div id="msgBox" class="msg"></div>
@@ -277,6 +300,94 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
         btn.disabled = false;
         btn.innerText = type === 'login' ? 'Login to Dashboard' : 'Create Account';
     }
+
+    /* ---------- Continue with Google ---------- */
+    (function () {
+        const msgBox = document.getElementById('msgBox');
+        const gButtons = document.querySelectorAll('.btn-google');
+        function showMsg(kind, text) { msgBox.className = 'msg ' + kind; msgBox.textContent = text; msgBox.style.display = 'block'; }
+        function setBusy(on) { gButtons.forEach(b => { b.disabled = on; b.classList.toggle('busy', on); }); }
+        function rand() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); }
+
+        async function startGoogle() {
+            setBusy(true);
+            try {
+                const res = await fetch('/google-login?config=1', { cache: 'no-store' });
+                const cfg = await res.json();
+                if (!cfg || !cfg.client_id) {
+                    showMsg('error', 'Google login is not set up yet. Please use username and password.');
+                    setBusy(false);
+                    return;
+                }
+                const state = rand(), nonce = rand();
+                sessionStorage.setItem('zentro_g_state', state);
+                sessionStorage.setItem('zentro_g_nonce', nonce);
+                const rt = new URLSearchParams(location.search).get('return_to');
+                if (rt) sessionStorage.setItem('zentro_g_return', rt); else sessionStorage.removeItem('zentro_g_return');
+                const q = new URLSearchParams({
+                    client_id: cfg.client_id,
+                    redirect_uri: location.origin + '/auth',
+                    response_type: 'id_token',
+                    scope: 'openid email profile',
+                    nonce: nonce,
+                    state: state,
+                    prompt: 'select_account'
+                });
+                location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + q.toString();
+            } catch (err) {
+                showMsg('error', 'Could not start Google login. Please try again.');
+                setBusy(false);
+            }
+        }
+
+        async function finishGoogle(idToken, nonce) {
+            setBusy(true);
+            showMsg('success', 'Signing you in with Google...');
+            try {
+                const res = await fetch('/google-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_token: idToken, nonce: nonce })
+                });
+                const text = await res.text();
+                let r;
+                try { r = text ? JSON.parse(text) : {}; }
+                catch (e) { throw new Error('Server returned an unexpected response (HTTP ' + res.status + ').'); }
+                if (r.success) {
+                    localStorage.setItem('fampay_token', r.token);
+                    localStorage.setItem('fampay_role', r.user.role);
+                    window.location.href = zentroPostLoginPath(r.user.role);
+                    return;
+                }
+                showMsg('error', r.message || 'Google sign-in failed. Please try again.');
+            } catch (err) {
+                showMsg('error', err instanceof TypeError ? 'Network error. Could not reach the backend.' : (err.message || 'Google sign-in failed.'));
+            }
+            setBusy(false);
+        }
+
+        gButtons.forEach(b => b.addEventListener('click', startGoogle));
+
+        // Coming back from Google: the token arrives in the URL after the #
+        const h = location.hash.replace(/^#/, '');
+        if (h && /(^|&)(id_token|error)=/.test(h)) {
+            const p = new URLSearchParams(h);
+            const savedState = sessionStorage.getItem('zentro_g_state');
+            const nonce = sessionStorage.getItem('zentro_g_nonce');
+            const rt = sessionStorage.getItem('zentro_g_return');
+            sessionStorage.removeItem('zentro_g_state');
+            sessionStorage.removeItem('zentro_g_nonce');
+            sessionStorage.removeItem('zentro_g_return');
+            history.replaceState(null, '', location.pathname + (rt ? '?return_to=' + encodeURIComponent(rt) : ''));
+            if (p.get('error')) {
+                showMsg('error', p.get('error') === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
+            } else if (!savedState || !nonce || p.get('state') !== savedState) {
+                showMsg('error', 'Google sign-in session expired. Please try again.');
+            } else {
+                finishGoogle(p.get('id_token'), nonce);
+            }
+        }
+    })();
 
     /* ---------- UI polish (visual only) ---------- */
     // show / hide password
