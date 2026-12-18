@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#030510">
 <title>Login / Register — ZENTRO PAY GATEWAY</title>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261017">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -124,10 +124,10 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
 
 <div class="auth-container">
   <section class="auth-side">
-    <div class="auth-side-brand"><img src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo"><span>ZENTRO<small>Space command center</small></span></div>
+    <div class="auth-side-brand"><img src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"><span>ZENTRO<small>Space command center</small></span></div>
     <div class="orb" id="orb" aria-hidden="true">
       <div class="ring b"></div><div class="ring a"></div>
-      <div class="planet"><img src="/zentro-logo-2026.png?v=20261017" alt=""></div>
+      <div class="planet"><img src="/zentro-logo-2026.png?v=20261218" alt=""></div>
       <div class="ochip" data-r="125" data-t="24" data-p="0">₹ 2,400 <b>verified</b></div>
       <div class="ochip" data-r="165" data-t="32" data-p="2.2" data-rev="1">₹ 499 <b>verified</b></div>
       <div class="ochip" data-r="140" data-t="28" data-p="4.3">₹ 1,250 <b>verified</b></div>
@@ -140,7 +140,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
   </section>
 
   <div class="auth-panel">
-    <div class="logo zentro-auth-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo"><span>ZENTRO <b>PAY GATEWAY</b></span></div>
+    <div class="logo zentro-auth-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"><span>ZENTRO <b>PAY GATEWAY</b></span></div>
     <div class="panel-head"><h2 id="headTitle">Welcome back</h2><p id="headSub">Log in to open your dashboard and API keys.</p></div>
 
     <div class="tabs" data-active="login">

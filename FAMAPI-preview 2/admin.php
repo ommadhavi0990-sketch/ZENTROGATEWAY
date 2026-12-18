@@ -423,7 +423,7 @@ body > .sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;height:100vh;he
 body > .main-content{position:fixed;left:280px;right:0;top:0;bottom:0;width:auto!important;height:auto;min-width:0;max-width:none;margin:0;overflow:auto;}
 @media(max-width:768px){body > .main-content{left:0;right:0;top:0;bottom:0;width:auto!important;height:auto;padding:90px 16px 28px;}body > .sidebar{width:min(280px,85vw);}}
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261014">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 </head>
 <body><div class="space-decor" aria-hidden="true">
   <i class="starfield starfield-a"></i><i class="starfield starfield-b"></i><i class="starfield starfield-c"></i>
@@ -454,7 +454,7 @@ body > .main-content{position:fixed;left:280px;right:0;top:0;bottom:0;width:auto
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div class="sidebar-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261014" alt="ZENTRO PAY GATEWAY logo"></div>
+            <div class="sidebar-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"></div>
             <div>
                 <div class="sidebar-title">Admin</div>
                 <div class="sidebar-subtitle">Control Panel</div>

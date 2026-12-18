@@ -90,7 +90,6 @@ $providerNames = [
     'bank' => 'UPI Bank',
     'upi' => 'UPI'
 ];
-$phonepeQrIcon = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRe0N6bjzJ89P1KNnl9g-kueY850sUinE6Hj4HQkpCGqQ8OlY1BzUoFdXk&s=10';
 $payeeName = rawurlencode($providerNames[$provider] ?? 'UPI Payment');
 $upi_url = "upi://pay?pa=" . rawurlencode($upi) . "&pn={$payeeName}&tr={$order_id}";
 if ($amount > 0) {
@@ -99,8 +98,9 @@ if ($amount > 0) {
 
 $encoded_upi_url = urlencode($upi_url);
 
-$custom_logo = isset($_GET['logo']) ? trim($_GET['logo']) : '';
-if (!$custom_logo && $provider === 'phonepe') $custom_logo = $phonepeQrIcon;
+// Always the ZENTRO gateway logo in the QR centre (for every merchant/provider);
+// a ?logo= override is intentionally ignored.
+$custom_logo = zentro_qr_logo_url();
 
 $qr_color = isset($_GET['color']) ? trim($_GET['color']) : '1a2b4c';
 if (strpos($qr_color, '#') === 0) {

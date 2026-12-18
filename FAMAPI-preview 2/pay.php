@@ -31,13 +31,12 @@ function zentro_qr_url($db, $userId, $upiId, $orderId, $amount) {
         $provider = strtolower(trim((string)($stmt->fetchColumn() ?: 'upi')));
     }
     $names = ['phonepe' => 'PhonePe', 'gpay' => 'GPay', 'googlepay' => 'GPay', 'paytm' => 'Paytm', 'bank' => 'UPI Bank', 'upi' => 'UPI'];
-    // QuickChart rejects the old SVG center assets. Use the supplied PNG PhonePe icon only for PhonePe;
-    // other providers intentionally render without a center image to preserve scan reliability.
-    $phonepeQrIcon = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRe0N6bjzJ89P1KNnl9g-kueY850sUinE6Hj4HQkpCGqQ8OlY1BzUoFdXk&s=10';
+    // ZENTRO gateway logo (PNG, transparent) in the QR centre for every provider.
     $payee = rawurlencode($names[$provider] ?? 'UPI');
     $upiUrl = "upi://pay?pa=" . rawurlencode($upiId) . "&pn={$payee}&tr=" . rawurlencode($orderId) . "&am=" . rawurlencode((string)$amount);
     $qrUrl = "https://quickchart.io/qr?text=" . urlencode($upiUrl) . "&size=300&ecLevel=H&dark=1a2b4c";
-    if ($provider === 'phonepe') $qrUrl .= '&centerImageUrl=' . urlencode($phonepeQrIcon);
+    $zLogo = zentro_qr_logo_url();
+    if ($zLogo !== '') $qrUrl .= '&centerImageUrl=' . urlencode($zLogo);
     return $qrUrl;
 }
 
@@ -598,7 +597,7 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 @media(prefers-reduced-motion:reduce){.space-decor *,.space-decor:before,.success-ring:before{animation:none!important}}
 
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261017">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&display=swap" rel="stylesheet">
 <style id="zentro-ultra-paid-v4">
 @property --zxa{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -641,7 +640,7 @@ html body main.success-card{border:1.5px solid transparent!important;background:
   <div class="space-orbit orbit-b"><span class="orbit-satellite satellite-b">●</span></div>
   <div class="space-constellation"><b></b><b></b><b></b><b></b><b></b></div>
   <div class="space-craft"><span class="craft-window"></span><span class="craft-wing wing-left"></span><span class="craft-wing wing-right"></span><span class="craft-trail"></span></div>
-</div><main class="success-card"><div class="success-ring"><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div><div class="verified">✓ &nbsp; Verified</div><h1 class="success-title">Payment received.</h1><p class="success-copy">Your payment has been confirmed and securely recorded.<br>You can safely close this window.</p><div class="divider"></div><div class="brand"><img src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY"><span>ZENTRO PAY GATEWAY · SECURE CHECKOUT</span></div></main></body></html>
+</div><main class="success-card"><div class="success-ring"><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div><div class="verified">✓ &nbsp; Verified</div><h1 class="success-title">Payment received.</h1><p class="success-copy">Your payment has been confirmed and securely recorded.<br>You can safely close this window.</p><div class="divider"></div><div class="brand"><img src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY"><span>ZENTRO PAY GATEWAY · SECURE CHECKOUT</span></div></main></body></html>
 HTML);
     }
 }
@@ -1242,7 +1241,7 @@ body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;back
 @media(prefers-reduced-motion:reduce){.card,.card:before,.qr-frame,.success-overlay *,.orb{animation:none!important;transition:none!important}}
 
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261017">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 <style id="active-payment-received-space-final">
 /* Final styling for the success overlay actually injected by showSuccessUI(). */
 #successOverlay.success-overlay{position:fixed!important;inset:0!important;z-index:10000!important;display:grid!important;place-items:center!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:clamp(14px,3vh,28px)!important;overflow:hidden!important;isolation:isolate!important;background:radial-gradient(ellipse at 50% 12%,rgba(71,86,233,.24),transparent 34%),radial-gradient(ellipse at 12% 82%,rgba(27,177,220,.14),transparent 32%),radial-gradient(ellipse at 90% 76%,rgba(208,48,193,.12),transparent 30%),#020511!important;backdrop-filter:blur(18px)!important}
@@ -1475,7 +1474,7 @@ html body #successOverlay .success-card{border:1.5px solid transparent!important
     <!-- Top bar -->
     <div class="card-top">
         <div class="brand">
-            <img class="brand-logo zentro-site-logo" src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo">
+            <img class="brand-logo zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo">
             <span class="brand-name">ZENTRO PAY GATEWAY</span>
         </div>
         <div class="secure-badge">
@@ -1636,7 +1635,7 @@ window.zxCelebrate=function(ov){
                     <div class="success-meta-item"><span>TRANSACTION</span><strong>${successTxn}</strong></div>
                     <div class="success-meta-item"><span>VERIFICATION</span><strong class="success-confirmed">SMS VERIFIED</strong></div>
                 </div>
-                <div class="success-brand"><img class="success-brand-logo" src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo"><span>Paid securely with <em>ZENTRO</em></span><small>UPI</small></div>
+                <div class="success-brand"><img class="success-brand-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"><span>Paid securely with <em>ZENTRO</em></span><small>UPI</small></div>
             </div>
         `;
         document.body.appendChild(overlay);

@@ -577,7 +577,7 @@ body>#toast .toast-msg{color:#eaf5ff!important;font-size:.88rem!important;line-h
  body>.main-content{position:relative!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;height:calc(100vh - 60px)!important;height:calc(100dvh - 60px)!important;margin-top:60px!important;min-height:0!important}
 }
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261017">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 <style id="quota-plans-space-theme-final">
 /* Quota plans: final scoped space palette; visual-only, paid plan logic unchanged. */
 #tab-plans{color:#eaf5ff}
@@ -995,7 +995,7 @@ img,svg,canvas{max-width:100%}
     <!-- MOBILE HEADER -->
     <div class="mobile-header">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <div class="sidebar-logo" style="width: 32px; height: 32px; animation: none;"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo"></div>
+            <div class="sidebar-logo" style="width: 32px; height: 32px; animation: none;"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"></div>
             <div style="font-weight: 800; font-size: 1.1rem; color: var(--white);">ZENTRO PAY GATEWAY</div>
         </div>
         <button class="mobile-menu-btn" onclick="toggleSidebar()">
@@ -1008,7 +1008,7 @@ img,svg,canvas{max-width:100%}
     <!-- SIDEBAR -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div class="sidebar-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261017" alt="ZENTRO PAY GATEWAY logo"></div>
+            <div class="sidebar-logo"><img class="zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"></div>
             <div>
                 <div class="sidebar-title">ZENTRO PAY GATEWAY</div>
             </div>

@@ -17,8 +17,8 @@
 <meta name="twitter:title" content="ZENTRO UPI Payment Gateway &amp; Verification API">
 <meta name="twitter:description" content="Accept UPI collections with dynamic QR codes and verify payment status through the ZENTRO API.">
 <link rel="canonical" href="https://zentrogateway.onrender.com/">
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261017">
-<link rel="preload" as="image" href="/zentro-logo-circle.webp?v=20261017">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
+<link rel="preload" as="image" href="/zentro-logo-circle.webp?v=20261218">
 <meta name="theme-color" content="#030510">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -382,7 +382,7 @@ details{transition:border-color .3s,background .3s}details:hover{border-color:rg
   </div>
   <div class="sp-center">
     <div class="sp-slot"><span class="sp-shock" aria-hidden="true"></span>
-      <div class="sp-stage"><span class="sp-halo" aria-hidden="true"></span><span class="sp-ring" aria-hidden="true"></span><div class="sp-logo"><img src="/zentro-logo-circle.webp?v=20261017" width="296" height="296" decoding="async" fetchpriority="high" alt="ZENTRO PAY GATEWAY logo"><span class="sp-shine" aria-hidden="true"></span></div></div>
+      <div class="sp-stage"><span class="sp-halo" aria-hidden="true"></span><span class="sp-ring" aria-hidden="true"></span><div class="sp-logo"><img src="/zentro-logo-circle.webp?v=20261218" width="296" height="296" decoding="async" fetchpriority="high" alt="ZENTRO PAY GATEWAY logo"><span class="sp-shine" aria-hidden="true"></span></div></div>
     </div>
     <div class="sp-brand">ZENTRO PAY GATEWAY<span>FAST · SECURE · GLOBAL</span></div>
     <div class="sp-bar" aria-hidden="true"><i></i></div>
@@ -397,7 +397,7 @@ details{transition:border-color .3s,background .3s}details:hover{border-color:rg
 
 <header class="nav" id="nav">
   <div class="nav-in">
-    <a href="#top" class="brand"><img src="zentro-logo-2026.png" alt="ZENTRO logo" width="34" height="34"><span>ZENTRO</span></a>
+    <a href="#top" class="brand"><img src="zentro-logo-2026.png?v=20261218" alt="ZENTRO logo" width="34" height="34"><span>ZENTRO</span></a>
     <nav class="links" id="links" aria-label="Main">
       <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="docs.php">Docs</a><a href="auth.php">Login</a>
       <a href="auth.php" class="cta-mini">Get started</a>
@@ -512,7 +512,7 @@ details{transition:border-color .3s,background .3s}details:hover{border-color:rg
 </main>
 
 <footer><div class="wrap">
-  <div class="f-top"><a class="brand" href="#top"><img src="zentro-logo-2026.png" alt="ZENTRO logo" width="34" height="34"><span>ZENTRO</span></a>
+  <div class="f-top"><a class="brand" href="#top"><img src="zentro-logo-2026.png?v=20261218" alt="ZENTRO logo" width="34" height="34"><span>ZENTRO</span></a>
     <div class="f-links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="docs.php">Docs</a><a href="auth.php">Login</a><a href="https://t.me/ONExZEROXX" target="_blank" rel="noopener">Support ↗</a></div></div>
   <div class="f-bot"><span>© 2026 ZENTRO PAY GATEWAY</span><span>Developed by <a href="https://t.me/ONExZEROXX" target="_blank" rel="noopener">@ONExZEROXX</a> · Not affiliated with FamPay / FamApp</span></div>
 </div></footer>

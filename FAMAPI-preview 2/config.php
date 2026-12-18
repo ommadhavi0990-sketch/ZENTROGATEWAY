@@ -21,6 +21,24 @@ function load_env($path) {
 // Load .env
 load_env(__DIR__ . '/.env');
 
+// ---- ZENTRO QR CENTRE LOGO --------------------------------------------------
+// Every QR the gateway generates (any merchant, any provider, any website that
+// integrates ZENTRO Pay) carries the ZENTRO logo in the middle. The QR payload
+// itself is never touched - only QuickChart's centerImageUrl is set.
+// Public URL of the gateway: ZENTRO_APP_URL in .env if set, else the host the
+// request came in on (Render gives https automatically).
+function zentro_qr_logo_url() {
+    $base = trim((string)(getenv('ZENTRO_APP_URL') ?: ''));
+    if ($base === '') {
+        $host = (string)($_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? '');
+        $host = trim(explode(',', $host)[0]);
+        $host = preg_replace('/[^a-zA-Z0-9.\-:]/', '', $host);
+        if ($host === '') return '';
+        $base = 'https://' . $host;
+    }
+    return rtrim($base, '/') . '/zentro-qr-logo.png?v=20261218';
+}
+
 // ---- ZENTRO TIMEZONE FIX ---------------------------------------------------
 // Everything (PHP date(), MySQL NOW()/CURRENT_TIMESTAMP, SMS receipt time,
 // order expiry) must use ONE clock: Indian Standard Time. Without this the

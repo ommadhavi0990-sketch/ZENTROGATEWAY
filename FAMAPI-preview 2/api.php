@@ -927,12 +927,12 @@ try {
             }
             
             $providerNames = ['phonepe' => 'PhonePe', 'gpay' => 'GPay', 'googlepay' => 'GPay', 'paytm' => 'Paytm', 'bank' => 'UPI Bank', 'upi' => 'UPI'];
-            $phonepeQrIcon = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRe0N6bjzJ89P1KNnl9g-kueY850sUinE6Hj4HQkpCGqQ8OlY1BzUoFdXk&s=10';
             $payee = rawurlencode($providerNames[$provider] ?? 'UPI');
             $upi_url = "upi://pay?pa=" . rawurlencode($upi_id) . "&pn={$payee}&tr={$order_id}&am={$amt}";
             $encoded_upi_url = urlencode($upi_url);
             $qr_url = "https://quickchart.io/qr?text={$encoded_upi_url}&size=300&ecLevel=H&dark=1a2b4c";
-            if ($provider === 'phonepe') $qr_url .= '&centerImageUrl=' . urlencode($phonepeQrIcon);
+            $zLogo = zentro_qr_logo_url();
+            if ($zLogo !== '') $qr_url .= '&centerImageUrl=' . urlencode($zLogo);
             
             echo json_encode([
                 "status" => "success",

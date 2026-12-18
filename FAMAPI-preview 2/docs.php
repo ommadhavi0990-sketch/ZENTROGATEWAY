@@ -212,7 +212,7 @@ body{background:radial-gradient(ellipse at 80% 6%,rgba(83,91,255,.3),transparent
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.5)}}@keyframes spaceDrift{to{background-position:81px 73px,3px 129px,99px 37px}}@keyframes shoot{0%,75%{opacity:0;transform:translate(0,0) rotate(-28deg)}80%{opacity:1}100%{opacity:0;transform:translate(360px,190px) rotate(-28deg)}}@keyframes floatPlanet{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(8deg)}}@keyframes moonFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-12px,-14px)}}@keyframes orbitSpin{to{transform:rotate(338deg) rotate(-22deg)}}@keyframes craftCruise{0%{transform:translate(0,0) rotate(-14deg)}45%{transform:translate(-110px,80px) rotate(-4deg)}100%{transform:translate(0,0) rotate(-14deg)}}
 body>*:not(.space-decor){position:relative;z-index:2}.space-decor{z-index:1}.space-decor .space-orbit,.space-decor .space-planet,.space-decor .space-moon,.space-decor .space-craft,.space-decor .space-constellation{z-index:1}@media(max-width:700px){.planet-a{right:-20px;top:12%;transform:scale(.7)}.planet-b{left:-12px;top:63%;transform:scale(.75)}.space-craft{right:24%;top:9%;transform:scale(.72)}.orbit-a{right:-170px}.orbit-b{left:-170px}.space-constellation{left:4%;top:31%;transform:scale(.72)}}@media(prefers-reduced-motion:reduce){.space-decor *,.space-decor:before{animation:none!important}}
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261014">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 </head>
 <body><div class="space-decor" aria-hidden="true">
   <i class="starfield starfield-a"></i><i class="starfield starfield-b"></i><i class="starfield starfield-c"></i>
@@ -229,7 +229,7 @@ body>*:not(.space-decor){position:relative;z-index:2}.space-decor{z-index:1}.spa
 <!-- Sidebar -->
 <nav class="sidebar">
     <div class="sidebar-logo">
-        <img class="logo-icon zentro-site-logo" src="/zentro-logo-2026.png?v=20261014" alt="ZENTRO PAY GATEWAY logo">
+        <img class="logo-icon zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo">
         <span class="logo-text">ZENTRO Docs</span>
     </div>
     <div class="sidebar-section">Getting Started</div>

@@ -57,7 +57,7 @@ body{background:radial-gradient(ellipse at 15% 15%,rgba(110,231,255,.18),transpa
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.5)}}@keyframes spaceDrift{to{background-position:81px 73px,3px 129px,99px 37px}}@keyframes shoot{0%,75%{opacity:0;transform:translate(0,0) rotate(-28deg)}80%{opacity:1}100%{opacity:0;transform:translate(360px,190px) rotate(-28deg)}}@keyframes floatPlanet{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(8deg)}}@keyframes moonFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-12px,-14px)}}@keyframes orbitSpin{to{transform:rotate(338deg) rotate(-22deg)}}@keyframes craftCruise{0%{transform:translate(0,0) rotate(-14deg)}45%{transform:translate(-110px,80px) rotate(-4deg)}100%{transform:translate(0,0) rotate(-14deg)}}
 body>*:not(.space-decor){position:relative;z-index:2}.space-decor{z-index:1}.space-decor .space-orbit,.space-decor .space-planet,.space-decor .space-moon,.space-decor .space-craft,.space-decor .space-constellation{z-index:1}@media(max-width:700px){.planet-a{right:-20px;top:12%;transform:scale(.7)}.planet-b{left:-12px;top:63%;transform:scale(.75)}.space-craft{right:24%;top:9%;transform:scale(.72)}.orbit-a{right:-170px}.orbit-b{left:-170px}.space-constellation{left:4%;top:31%;transform:scale(.72)}}@media(prefers-reduced-motion:reduce){.space-decor *,.space-decor:before{animation:none!important}}
 </style>
-<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261014">
+<link rel="icon" type="image/png" href="/zentro-logo-2026.png?v=20261218">
 </head>
 <body><div class="space-decor" aria-hidden="true">
   <i class="starfield starfield-a"></i><i class="starfield starfield-b"></i><i class="starfield starfield-c"></i>
@@ -75,7 +75,7 @@ body>*:not(.space-decor){position:relative;z-index:2}.space-decor{z-index:1}.spa
   <div class="switcher"><button class="active" data-panel="qr">QR checkout</button><button data-panel="success">Payment success</button></div>
   <div class="panel active" id="qr">
     <div class="card">
-      <div class="top"><div class="brand"><img class="brand-mark zentro-site-logo" src="/zentro-logo-2026.png?v=20261014" alt="ZENTRO PAY GATEWAY logo"><div>ZENTRO PAY GATEWAY<small>ORBITAL UPI CHECKOUT</small></div></div><div class="secure"><i></i> secure</div></div>
+      <div class="top"><div class="brand"><img class="brand-mark zentro-site-logo" src="/zentro-logo-2026.png?v=20261218" alt="ZENTRO PAY GATEWAY logo"><div>ZENTRO PAY GATEWAY<small>ORBITAL UPI CHECKOUT</small></div></div><div class="secure"><i></i> secure</div></div>
       <div class="amount"><div class="label">Order total</div><strong>₹2,400</strong><div class="sub">INR · UPI PAYMENT</div></div>
       <div class="apps"><em>Pay via</em><div class="app g"><img src="/assets/googlepay.svg" alt="Google Pay"></div><div class="app p"><img src="/assets/phonepe.svg" alt="PhonePe"></div><div class="app t"><img src="/assets/paytm.svg" alt="Paytm"></div><div class="app fp"><img src="/assets/fampay.svg" alt="FamPay"></div></div>
       <div class="qr-wrap"><div class="qr"><img src="https://quickchart.io/qr?size=320&text=upi%3A%2F%2Fpay%3Fpa%3Ddemo%40upi%26pn%3DZENTRO%26am%3D2400%26cu%3DINR" alt="Demo QR preview"></div><div class="hint">Scan with <b>any UPI app</b> to pay</div></div>
