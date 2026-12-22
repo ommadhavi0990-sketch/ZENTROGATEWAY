@@ -8,13 +8,13 @@
 <meta name="keywords" content="UPI payment gateway, UPI payment API, payment verification API, dynamic QR payments, payment collection API, India UPI collections">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ZENTRO PAY GATEWAY">
-<meta property="og:url" content="https://zero-x-fam-api.vuna.in/">
+<meta property="og:url" content="https://zentrogateway-xa17.onrender.com/">
 <meta property="og:title" content="ZENTRO UPI Payment Gateway &amp; Verification API">
 <meta property="og:description" content="Accept UPI collections with dynamic QR codes and verify payment status through the ZENTRO API.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="ZENTRO UPI Payment Gateway &amp; Verification API">
 <meta name="twitter:description" content="Accept UPI collections with dynamic QR codes and verify payment status through the ZENTRO API.">
-<link rel="canonical" href="https://zero-x-fam-api.vuna.in/">
+<link rel="canonical" href="https://zentrogateway-xa17.onrender.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>

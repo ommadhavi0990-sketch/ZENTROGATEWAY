@@ -2,8 +2,8 @@
 
 Inspected public URLs:
 
-- Landing page: https://zero-x-fam-api.vuna.in/
-- Documentation page: https://zero-x-fam-api.vuna.in/docs (the provided `/docs.php` redirects to `/docs`)
+- Landing page: https://zentrogateway-xa17.onrender.com/
+- Documentation page: https://zentrogateway-xa17.onrender.com/docs (the provided `/docs.php` redirects to `/docs`)
 
 The landing page identifies the product as `ZENTRO FAM API`, branded `MADE BY ZEROX`, with support handle `@ONExZEROXX`.
 
@@ -39,7 +39,7 @@ Payment endpoints:
 
 Important discrepancy:
 
-The public host is `zero-x-fam-api.vuna.in`, but the docs’ API base URL and payment-link host are `py.freepanel.in`. Do not hard-code one blindly. Confirm which host is live for API requests and payment links before integration.
+The public host is `zentrogateway-xa17.onrender.com`, but the docs’ API base URL and payment-link host are `py.freepanel.in`. Do not hard-code one blindly. Confirm which host is live for API requests and payment links before integration.
 
 No login, form submission, payment creation, or secret access was performed.
 
