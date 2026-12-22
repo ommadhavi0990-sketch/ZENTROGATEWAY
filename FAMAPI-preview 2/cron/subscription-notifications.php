@@ -223,7 +223,7 @@ function zentro_subscription_notice(array $subscription, $eventKey, $appUrl, Dat
 try {
     $db = get_db();
     zentro_subscription_ensure_notification_tables($db);
-    $appUrl = rtrim(trim((string)(getenv('ZENTRO_APP_URL') ?: 'https://zero-x-fam-api.vuna.in')), '/');
+    $appUrl = rtrim(trim((string)(getenv('ZENTRO_APP_URL') ?: 'https://zentrogateway-xa17.onrender.com')), '/');
     $urlParts = parse_url($appUrl);
     if (!$urlParts || !isset($urlParts['scheme'], $urlParts['host']) || !in_array(strtolower($urlParts['scheme']), ['https', 'http'], true)) {
         throw new RuntimeException('ZENTRO_APP_URL must be an absolute http(s) website URL.');

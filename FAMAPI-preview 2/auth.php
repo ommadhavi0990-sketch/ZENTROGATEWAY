@@ -338,7 +338,7 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(110,231,255,.14);
         function friendly(err) {
             const c = err && err.code || '';
             if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return 'Google sign-in was cancelled.';
-            if (c === 'auth/unauthorized-domain') return 'This website is not authorized in Firebase yet. Add zentrogateway.onrender.com in Firebase > Authentication > Settings > Authorized domains.';
+            if (c === 'auth/unauthorized-domain') return 'This website is not authorized in Firebase yet. Add zentrogateway-xa17.onrender.com in Firebase > Authentication > Settings > Authorized domains.';
             if (c === 'auth/operation-not-allowed') return 'Google sign-in is not enabled in Firebase (Authentication > Sign-in method > Google).';
             if (c === 'auth/network-request-failed') return 'Network error. Please check your internet and try again.';
             if (err && err.message === 'load-failed') return 'Could not load Google sign-in. Please check your internet and try again.';
