@@ -1300,11 +1300,6 @@ img,svg,canvas{max-width:100%}
                 </div>
                 <div class="subscription-flow-note">Only verified successful payments use quota. Renewal is manual; no automatic debit is made.</div>
             </div>
-            <div class="card subscription-qr-panel" id="plan-payment-preview" style="display:none;margin-top:22px;text-align:center;">
-                <div style="font-size:1.05rem;font-weight:800;" id="plan-payment-preview-title">Plan payment</div>
-                <div class="subscription-qr-placeholder" style="width:176px;height:176px;margin:18px auto;border-radius:16px;display:grid;place-items:center;font-weight:800;letter-spacing:.08em;">QR SETUP<br>PENDING</div>
-                <div class="subscription-qr-copy" style="font-size:.84rem;max-width:560px;margin:0 auto;line-height:1.6;">Demo preview only. In the live checkout, the plan-specific UPI QR appears after the admin payment UPI and SMS verification receiver are configured. This preview will not initiate a payment.</div>
-            </div>
         </div>
 
         <!-- API KEYS TAB -->
@@ -1825,13 +1820,6 @@ echo $response;
     async function buyPlan(planId) {
         const plan = availablePlans.find(p => Number(p.id) === Number(planId));
         if (!plan) return;
-        if (previewMode) {
-            const box = document.getElementById('plan-payment-preview');
-            const title = document.getElementById('plan-payment-preview-title');
-            if (title) title.innerText = `${plan.name} · ₹${Number(plan.price).toLocaleString('en-IN')} / month · ${Number(plan.quota).toLocaleString('en-IN')} successful transactions`;
-            if (box) { box.style.display = 'block'; box.scrollIntoView({behavior:'smooth',block:'center'}); }
-            return;
-        }
         if (currentSubscription && currentSubscription.status === 'active' && Number(currentSubscription.quota_remaining) > 0) {
             showToast('Your current plan still has quota available. You can renew after it is used or expires.', 'error');
             return;
@@ -1875,14 +1863,7 @@ echo $response;
 
     async function loadChart() {
         try {
-            const data = previewMode
-                ? { success: true, data: [
-                    { date: '2026-10-06', revenue: 42000 }, { date: '2026-10-07', revenue: 68500 },
-                    { date: '2026-10-08', revenue: 52000 }, { date: '2026-10-09', revenue: 91000 },
-                    { date: '2026-10-10', revenue: 74800 }, { date: '2026-10-11', revenue: 112500 },
-                    { date: '2026-10-12', revenue: 84200 }
-                ] }
-                : await fetch('/api/user/chart-data', { headers }).then(res => res.json());
+            const data = await fetch('/api/user/chart-data', { headers }).then(res => res.json());
             if (data.success) {
                 const ctx = document.getElementById('activityChart').getContext('2d');
                 const rawPoints = Array.isArray(data.data) ? data.data.map(d => {

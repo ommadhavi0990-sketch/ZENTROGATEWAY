@@ -6,6 +6,9 @@ RUN docker-php-ext-install pdo_mysql \
 WORKDIR /var/www/html
 COPY . /var/www/html/
 
+# Never ship demo, preview or old backup pages
+RUN rm -f *preview*.html *preview*.php *-old-backup.php *-v2-backup.php
+
 RUN printf '%s\n' \
     '<Directory /var/www/html>' \
     '    AllowOverride All' \

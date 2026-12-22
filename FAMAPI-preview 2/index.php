@@ -165,6 +165,8 @@ footer{padding:50px 0 34px;border-top:1px solid var(--line);margin-top:70px}
 @media(max-width:760px){section{padding:68px 0}.burger{display:block}.links{position:absolute;top:calc(100% + 10px);left:12px;right:12px;flex-direction:column;align-items:stretch;padding:12px;border-radius:24px;background:rgba(5,8,26,.97);border:1px solid var(--line);display:none}.links.open{display:flex}.links a{padding:14px;text-align:center}.grid3,.price-grid,.steps,.tp-grid{grid-template-columns:1fr}.fc1{left:0}.fc2{right:0}.hero-cta .btn{flex:1 1 100%}.f-top,.f-bot{flex-direction:column;align-items:flex-start}.cta{padding:48px 20px}.plan.hot{order:-1}}
 @media(max-width:380px){.float-card{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.rv,.hero .pill,.hero h1,.hero .lead,.hero-cta,.chips,.scene{opacity:1;transform:none}}
+/* hero without demo mockup */
+.hero-grid{grid-template-columns:1fr!important;text-align:center}.hero .lead{margin-inline:auto}.hero-cta,.chips{justify-content:center}
 </style>
 <style id="zentro-premium-splash">
 /* ZENTRO premium launch splash: rocket flies in, drops the logo, logo bounces up to full size.
@@ -419,20 +421,7 @@ details{transition:border-color .3s,background .3s}details:hover{border-color:rg
       </div>
       <div class="chips"><span>⚡ Auto verification</span><span>🔒 Secure by design</span><span>📱 PhonePe · GPay · Paytm</span></div>
     </div>
-    <div class="scene">
-      <div class="orbit" aria-hidden="true"></div>
-      <div class="hx" aria-hidden="true"><i class="hx-sat"></i><i class="hx-planet"></i><i class="hx-moon"></i></div>
-      <div class="float-card fc1"><span class="dot" style="background:rgba(52,211,153,.18)">✅</span><div><b>₹499.00 received</b><em>Verified in 2.1s</em></div></div>
-      <div class="phone" aria-label="Payment demo">
-        <div class="screen"><span class="notch"></span>
-          <div class="pm">PAY ZENTRO</div><div class="pa">₹499.00</div>
-          <div class="qr"><span class="scan"></span><svg viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"><rect width="29" height="29" fill="#fff"/><g fill="#050820"><path d="M1 1h7v7H1zM21 1h7v7h-7zM1 21h7v7H1z"/><path fill="#fff" d="M2 2h5v5H2zM22 2h5v5h-5zM2 22h5v5H2z"/><path d="M3 3h3v3H3zM23 3h3v3h-3zM3 23h3v3H3zM10 1h2v2h-2zM13 3h3v2h-3zM10 6h4v2h-4zM16 1h2v4h-2zM1 10h2v3H1zM5 10h3v2H5zM10 10h3v3h-3zM15 9h4v2h-4zM20 10h3v3h-3zM25 10h3v2h-3zM1 15h4v2H1zM7 14h2v4H7zM11 15h5v2h-5zM18 14h2v5h-2zM22 15h3v3h-3zM26 14h2v4h-2zM10 19h3v3h-3zM15 20h2v4h-2zM19 21h4v2h-4zM24 20h4v3h-4zM11 25h4v3h-4zM18 25h3v3h-3zM23 25h2v3h-2zM26 25h2v3h-2z"/></g></svg></div>
-          <div class="apps"><b>PhonePe</b><b>GPay</b><b>Paytm</b></div><div class="wait"><i></i>Waiting for payment…</div>
-          <div class="ok"><div class="tick">✓</div><strong>Payment successful</strong><small>ORDER ZENTRO2610…</small></div>
-        </div>
-      </div>
-      <div class="float-card fc2"><span class="dot" style="background:rgba(139,124,255,.22)">🔑</span><div><b>API verified</b><em>status: success</em></div></div>
-    </div>
+
   </div>
 </section>
 
